@@ -1,13 +1,14 @@
 package bass.geometry;
 
 public class Edge2D {
-    public Node2D pt1;
-    public Node2D pt2;
+    public final Node2D pt1;
+    public final Node2D pt2;
     private double m;
     private double x1;
     private double y1;
     private double x2;
     private double y2;
+    private Double b;
     private boolean isVert = false;
     public Edge2D(Node2D pt1, Node2D pt2) {
         this.pt1 = pt1;
@@ -21,6 +22,7 @@ public class Edge2D {
         } else {
             this.m = (y2 - y1) / (x2 - x1);
         }
+        b = evaluate(0);
     }
     public Double evaluate(double x) {
         if (!isVert) {
@@ -28,5 +30,64 @@ public class Edge2D {
         }
         //returns NaN only if the line is vertical, does that for every input of x then
         return Double.NaN;
+    }
+    public Double evaluateVertMax(double x) {
+        if (isVert && x == x1) {
+            return Math.max(y1, y2);
+        }
+        return Double.NaN;
+    }
+    public Double evaluateVertMin(double x) {
+        if (isVert && x == x1) {
+            return Math.min(y1, y2);
+        }
+        return Double.NaN;
+    }
+
+    public Double solveFor(double y) {
+        if (!isVert) {
+            if (m == 0 && y != this.y1) {
+                return Double.NaN;
+            }
+            return (y - y1) / m + x1;
+        } else {
+            return x1;
+        }
+    }
+
+    public boolean intersectsWith(Edge2D other) {
+        if (this.isVert) {
+            if (other.isVert) {
+                return this.x1 == other.x1 && (this.ptYInYrange(other.y1) || this.ptYInYrange(other.y2)
+                                                || other.ptYInYrange(this.y1) || other.ptYInYrange(this.y2));
+            } else {
+                return other.ptXInXrange(this.x1)
+                        && this.ptYInYrange(other.evaluate(this.x1));
+            }
+        } else {
+            if (other.isVert) {
+                return this.ptXInXrange(other.x1)
+                        && other.ptYInYrange(this.evaluate(other.x1));
+            } else {
+                if (this.m == other.m) {
+                    if (!Double.isNaN(this.b) && !Double.isNaN(other.b)) {
+                        if (this.b.equals(other.b)  && (this.ptXInXrange(other.x1) || this.ptXInXrange(other.x2)
+                                || other.ptXInXrange(this.x1) || other.ptXInXrange(this.x2))) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+                double intersectX = (other.y1 - this.y1 - other.m * other.x1 + this.m * this.x1) / (this.m - other.m);
+                return this.ptXInXrange(intersectX) && other.ptXInXrange(intersectX);
+            }
+        }
+    }
+
+    public boolean ptXInXrange(double x) {
+        return x <= Math.max(this.x1, this.x2) && x >= Math.min(this.x1, this.x2);
+    }
+    public boolean ptYInYrange(double y) {
+        return y <= Math.max(this.y1, this.y2) && y >= Math.min(this.y1, this.y2);
     }
 }
