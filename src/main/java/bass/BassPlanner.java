@@ -13,14 +13,13 @@ public class BassPlanner {
     private AStarPlanner planner;
     private WaypointMap waypointMap;
     public BassPlanner(Node2D start, Node2D end) {
-        waypointMap = new WaypointMap(Configuration.obstacles);
+        waypointMap = new WaypointMap(Configuration.obstacles, start, end);
 
         planner = new AStarPlanner(waypointMap, start, end);
         result = planner.retrieveResult();
     }
     public BassPlanner(Node2D start, Node2D end, double startHeading) {
-        waypointMap = new WaypointMap(Configuration.obstacles);
-        waypointMap.addDirection(startHeading);
+        waypointMap = new WaypointMap(Configuration.obstacles, start, end);
         planner = new AStarPlanner(waypointMap, start, end);
         result = planner.retrieveResult();
     }

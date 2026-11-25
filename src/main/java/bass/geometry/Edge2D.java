@@ -58,6 +58,9 @@ public class Edge2D {
     public boolean intersectsWith(Edge2D other) {
         if (this.isVert) {
             if (other.isVert) {
+                if (this.x1 == other.x1) {
+                    return false;
+                }
                 return this.x1 == other.x1 && (this.ptYInYrange(other.y1) || this.ptYInYrange(other.y2)
                                                 || other.ptYInYrange(this.y1) || other.ptYInYrange(this.y2));
             } else {
@@ -71,6 +74,9 @@ public class Edge2D {
             } else {
                 if (this.m == other.m) {
                     if (!Double.isNaN(this.b) && !Double.isNaN(other.b)) {
+                        if (this.b.equals(other.b)) {
+                            return false;
+                        }
                         if (this.b.equals(other.b)  && (this.ptXInXrange(other.x1) || this.ptXInXrange(other.x2)
                                 || other.ptXInXrange(this.x1) || other.ptXInXrange(this.x2))) {
                             return true;
@@ -85,9 +91,9 @@ public class Edge2D {
     }
 
     public boolean ptXInXrange(double x) {
-        return x <= Math.max(this.x1, this.x2) && x >= Math.min(this.x1, this.x2);
+        return x < Math.max(this.x1, this.x2) && x > Math.min(this.x1, this.x2);
     }
     public boolean ptYInYrange(double y) {
-        return y <= Math.max(this.y1, this.y2) && y >= Math.min(this.y1, this.y2);
+        return y < Math.max(this.y1, this.y2) && y > Math.min(this.y1, this.y2);
     }
 }
