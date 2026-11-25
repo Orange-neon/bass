@@ -11,7 +11,7 @@ public class PathResult {
     public PathResult(List<Node2D> path) {
         result = path;
     }
-    public List<Node2D> getResult() {
+    public List<Node2D> getResultAsList() {
         return result;
     }
     public void addPoint(Node2D pt) {
