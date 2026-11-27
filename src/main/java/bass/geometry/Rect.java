@@ -1,9 +1,11 @@
 package bass.geometry;
 
+import bass.mapping.Obstacle;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class Rect {
+public abstract class Rect {
     public Node2D lowerLeftCorner;
     public Node2D upperRightCorner;
     public double width;
@@ -24,4 +26,6 @@ public class Rect {
         edges.add(new Edge2D(corners[1], corners[3]));
         edges.add(new Edge2D(corners[2], corners[3]));
     }
+
+    public abstract boolean equals(Obstacle other);
 }

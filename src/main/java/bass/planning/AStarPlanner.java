@@ -16,11 +16,11 @@ public class AStarPlanner {
     private PathResult result = new PathResult(new ArrayList<>());
     public AStarPlanner(WaypointMap waypointMap, Node2D starting, Node2D ending) {
         adjacencyMap = waypointMap.adjacencyMap;
-        cameFrom.put(starting, null);
-        q.add(new Point(starting, 0.0));
-        costSoFar.put(starting, 0.0);
-        Astar(starting, ending);
-        retrieveResult(starting, ending);
+        cameFrom.put(waypointMap.starting, null);
+        q.add(new Point(waypointMap.starting, 0.0));
+        costSoFar.put(waypointMap.starting, 0.0);
+        Astar(waypointMap.starting, waypointMap.ending);
+        retrieveResult(waypointMap.starting, waypointMap.ending);
     }
 
     //cuz cooler yk

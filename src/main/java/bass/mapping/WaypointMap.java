@@ -9,6 +9,8 @@ public class WaypointMap {
     public List<Node2D> waypoints = new ArrayList<>();
     public List<Obstacle> obstacles = new ArrayList<>();
     public Map<Node2D, List<Node2D>> adjacencyMap = new HashMap<>();
+    public Node2D starting;
+    public Node2D ending;
     public WaypointMap(List<Node2D> pts, List<Obstacle> obstacles) {
         waypoints = pts;
         this.obstacles = obstacles;
@@ -20,10 +22,22 @@ public class WaypointMap {
             waypoints.addAll(Arrays.asList(obstacle.corners));
         }
         if (!waypoints.contains(start)) {
-            waypoints.add(start);
+            if (transformEndPositions(obstacles, start) != null) {
+                starting = transformEndPositions(obstacles, start);
+                waypoints.add(transformEndPositions(obstacles, start));
+            } else {
+                starting = start;
+                waypoints.add(start);
+            }
         }
         if (!waypoints.contains(end)) {
-            waypoints.add(end);
+            if (transformEndPositions(obstacles, end) != null) {
+                ending = transformEndPositions(obstacles, end);
+                waypoints.add(transformEndPositions(obstacles, end));
+            } else {
+                ending = end;
+                waypoints.add(end);
+            }
         }
         constructAdjacencyMap();
     }
@@ -60,5 +74,43 @@ public class WaypointMap {
                 }
             }
         }
+    }
+
+    private Node2D transformEndPositions(List<Obstacle> obstacles, Node2D end) {
+        Node2D newEnd = end;
+        boolean validEnd = true;
+        Map<Node2D, Double> distToEnd = new HashMap<>();
+        for (Node2D someOtherNode : waypoints) {
+            if (end.equals(someOtherNode)) {
+                return newEnd;
+            }
+            Edge2D edge = new Edge2D(end, someOtherNode);
+
+            for (Obstacle obstacle : obstacles) {
+                if (CollisionChecker.nodeFullyWithinObstacle(end, obstacle)) {
+                    validEnd = false;
+                    for (Edge2D obstacleEdge : obstacle.edges) {
+                        if (obstacleEdge.whereIntersectsWith(edge) != null) {
+                            newEnd = obstacleEdge.whereIntersectsWith(edge);
+                            if (!CollisionChecker.nodeWithinAnyOtherObstacle(newEnd, obstacles, obstacle)) {
+                                distToEnd.put(newEnd,
+                                        end.distTo(obstacleEdge.whereIntersectsWith(edge)));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (validEnd) {
+            return end;
+        }
+        if (!distToEnd.isEmpty()) {
+            return Collections.min(
+                    distToEnd.entrySet(),
+                    Map.Entry.comparingByValue()
+            ).getKey();
+        }
+        return null;
     }
 }

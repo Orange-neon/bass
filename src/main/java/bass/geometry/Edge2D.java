@@ -90,10 +90,49 @@ public class Edge2D {
         }
     }
 
+    public Node2D whereIntersectsWith(Edge2D other) {
+        if (!intersectsWith(other)) {
+            return null;
+        }
+        if (this.isVert) {
+            if (other.isVert) {
+                return null;
+            } else {
+                return new Node2D(x1, other.evaluate(this.x1));
+            }
+        } else {
+            if (other.isVert) {
+                return new Node2D(other.x1, this.evaluate(other.x1));
+            } else {
+                if (this.m == other.m) {
+                    return null;
+                }
+
+                double intersectX = (other.y1 - this.y1 - other.m * other.x1 + this.m * this.x1) / (this.m - other.m);
+                if (this.m == 0.0) {
+                    return new Node2D(intersectX, this.y1);
+                }
+                return new Node2D(intersectX, other.evaluate(intersectX));
+            }
+        }
+    }
+
     public boolean ptXInXrange(double x) {
         return x < Math.max(this.x1, this.x2) && x > Math.min(this.x1, this.x2);
     }
     public boolean ptYInYrange(double y) {
         return y < Math.max(this.y1, this.y2) && y > Math.min(this.y1, this.y2);
+    }
+
+    public double getX1() {
+        return x1;
+    }
+    public double getX2() {
+        return x2;
+    }
+    public double getY1() {
+        return y1;
+    }public double getY2() {
+        return y2;
     }
 }
