@@ -6,7 +6,19 @@ import bass.mapping.WaypointMap;
 import java.util.*;
 
 public class AStarPlanner {
-    record Point(Node2D node, double cost) {}
+    private static final class Point {
+        private final Node2D node;
+        private final double cost;
+
+        private Point(Node2D node, double cost) {
+            this.node = node;
+            this.cost = cost;
+        }
+
+        private double cost() {
+            return cost;
+        }
+    }
     private PriorityQueue<Point> q = new PriorityQueue<>(
             Comparator.comparingDouble(Point::cost)
     );
