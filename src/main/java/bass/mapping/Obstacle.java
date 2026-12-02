@@ -6,14 +6,14 @@ import bass.geometry.Rect;
 
 public class Obstacle extends Rect {
 
-    public Obstacle(Node2D corner, double width, double height) {
+    public Obstacle(Node2D corner, double width, double height, double effectiveRobotRadius) {
         super(
                 new Node2D(
-                        corner.x - Configuration.effectiveRobotRadius,
-                        corner.y - Configuration.effectiveRobotRadius
+                        corner.x - effectiveRobotRadius,
+                        corner.y - effectiveRobotRadius
                 ),
-                width + 2 * Configuration.effectiveRobotRadius,
-                height + 2 * Configuration.effectiveRobotRadius
+                width + 2 * effectiveRobotRadius,
+                height + 2 * effectiveRobotRadius
         );
     }
 

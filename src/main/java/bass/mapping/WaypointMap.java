@@ -1,5 +1,6 @@
 package bass.mapping;
 
+import bass.config.Configuration;
 import bass.geometry.Edge2D;
 import bass.geometry.Node2D;
 
@@ -11,13 +12,15 @@ public class WaypointMap {
     public Map<Node2D, List<Node2D>> adjacencyMap = new HashMap<>();
     public Node2D starting;
     public Node2D ending;
+    private Configuration configuration;
     public WaypointMap(List<Node2D> pts, List<Obstacle> obstacles) {
         waypoints = pts;
         this.obstacles = obstacles;
         constructAdjacencyMap();
     }
-    public WaypointMap(List<Obstacle> obstacles, Node2D start, Node2D end) {
-        this.obstacles = obstacles;
+    public WaypointMap(Configuration configuration, Node2D start, Node2D end) {
+        this.configuration = configuration;
+        this.obstacles = configuration.obstacles;
         for (Obstacle obstacle : obstacles) {
             waypoints.addAll(Arrays.asList(obstacle.corners));
         }
@@ -85,12 +88,12 @@ public class WaypointMap {
             Edge2D edge = new Edge2D(end, someOtherNode);
 
             for (Obstacle obstacle : obstacles) {
-                if (CollisionChecker.nodeFullyWithinObstacle(end, obstacle) || !CollisionChecker.nodeInsideBounds(end)) {
+                if (CollisionChecker.nodeFullyWithinObstacle(end, obstacle) || !CollisionChecker.nodeInsideBounds(end, configuration)) {
                     validEnd = false;
                     for (Edge2D obstacleEdge : obstacle.edges) {
                         if (obstacleEdge.whereIntersectsWith(edge) != null) {
                             newEnd = obstacleEdge.whereIntersectsWith(edge);
-                            if (!CollisionChecker.nodeWithinAnyOtherObstacle(newEnd, obstacles, obstacle) && CollisionChecker.nodeInsideBounds(newEnd)) {
+                            if (!CollisionChecker.nodeWithinAnyOtherObstacle(newEnd, obstacles, obstacle) && CollisionChecker.nodeInsideBounds(newEnd, configuration)) {
                                 distToEnd.put(newEnd, end.distTo(newEnd));
                             }
                         }

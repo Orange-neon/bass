@@ -1,3 +1,9 @@
 plugins {
     id 'java-library'
 }
+
+version = '0.1.0'
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+}

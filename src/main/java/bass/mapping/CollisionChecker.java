@@ -12,9 +12,9 @@ public class CollisionChecker {
     public static Edge2D edge;
     public static Obstacle obstacle;
     private static double eps = 1e-9;
-    public static boolean nodeInsideBounds(Node2D node) {
-        return (node.x > Configuration.bounds.lowerLeftCorner.x + eps && node.x < Configuration.bounds.upperRightCorner.x - eps
-                && node.y > Configuration.bounds.lowerLeftCorner.y + eps && node.y < Configuration.bounds.upperRightCorner.y - eps);
+    public static boolean nodeInsideBounds(Node2D node, Configuration configuration) {
+        return (node.x > configuration.bounds.lowerLeftCorner.x + eps && node.x < configuration.bounds.upperRightCorner.x - eps
+                && node.y > configuration.bounds.lowerLeftCorner.y + eps && node.y < configuration.bounds.upperRightCorner.y - eps);
     }
 
     public static boolean edgeHitsObstacle(Edge2D edge, Obstacle obstacle) {
