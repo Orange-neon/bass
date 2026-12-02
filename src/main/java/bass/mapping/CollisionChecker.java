@@ -1,5 +1,6 @@
 package bass.mapping;
 
+import bass.config.Configuration;
 import bass.geometry.Edge2D;
 import bass.geometry.Node2D;
 
@@ -10,7 +11,11 @@ import java.util.List;
 public class CollisionChecker {
     public static Edge2D edge;
     public static Obstacle obstacle;
-
+    private static double eps = 1e-9;
+    public static boolean nodeInsideBounds(Node2D node) {
+        return (node.x > Configuration.bounds.lowerLeftCorner.x + eps && node.x < Configuration.bounds.upperRightCorner.x - eps
+                && node.y > Configuration.bounds.lowerLeftCorner.y + eps && node.y < Configuration.bounds.upperRightCorner.y - eps);
+    }
 
     public static boolean edgeHitsObstacle(Edge2D edge, Obstacle obstacle) {
         CollisionChecker.edge = edge;
@@ -20,24 +25,24 @@ public class CollisionChecker {
         double dx = (edge.getX2() - edge.getX1());
         double dy = (edge.getY2() - edge.getY1());
         if (dx == 0) {
-            if (edge.getX1() <= obstacle.lowerLeftCorner.x || edge.getX1() >= obstacle.upperRightCorner.x) {
+            if (edge.getX1() <= obstacle.lowerLeftCorner.x + eps || edge.getX1() >= obstacle.upperRightCorner.x - eps) {
                 return false;
             }
         } else {
-            xIntersectT[0] = (obstacle.lowerLeftCorner.x - edge.getX1()) / (edge.getX2() - edge.getX1());
-            xIntersectT[1] = (obstacle.upperRightCorner.x - edge.getX1()) / (edge.getX2() - edge.getX1());
+            xIntersectT[0] = (obstacle.lowerLeftCorner.x + eps - edge.getX1()) / (edge.getX2() - edge.getX1());
+            xIntersectT[1] = (obstacle.upperRightCorner.x - eps - edge.getX1()) / (edge.getX2() - edge.getX1());
             Arrays.sort(xIntersectT);
             xIntersectT[0] = Math.max(xIntersectT[0], 0);
             xIntersectT[1] = Math.min(xIntersectT[1], 1);
         }
 
         if (dy == 0) {
-            if (edge.getY1() <= obstacle.lowerLeftCorner.y || edge.getY1() >= obstacle.upperRightCorner.y) {
+            if (edge.getY1() <= obstacle.lowerLeftCorner.y + eps || edge.getY1() >= obstacle.upperRightCorner.y - eps) {
                 return false;
             }
         } else {
-            yIntersectT[0] = (obstacle.lowerLeftCorner.y - edge.getY1()) / (edge.getY2() - edge.getY1());
-            yIntersectT[1] = (obstacle.upperRightCorner.y - edge.getY1()) / (edge.getY2() - edge.getY1());
+            yIntersectT[0] = (obstacle.lowerLeftCorner.y + eps - edge.getY1()) / (edge.getY2() - edge.getY1());
+            yIntersectT[1] = (obstacle.upperRightCorner.y - eps - edge.getY1()) / (edge.getY2() - edge.getY1());
             Arrays.sort(yIntersectT);
             yIntersectT[0] = Math.max(yIntersectT[0], 0);
             yIntersectT[1] = Math.min(yIntersectT[1], 1);
@@ -61,32 +66,8 @@ public class CollisionChecker {
         return allIntersections;
     }
     public static boolean nodeFullyWithinObstacle(Node2D node, Obstacle obstacle) {
-        return (node.x > obstacle.lowerLeftCorner.x && node.x < obstacle.upperRightCorner.x
-                && node.y > obstacle.lowerLeftCorner.y && node.y < obstacle.upperRightCorner.y);
-    }
-
-    public static boolean edgePartiallyWithinObstacle() {
-        return (edge.pt1.x > obstacle.lowerLeftCorner.x && edge.pt1.x < obstacle.upperRightCorner.x
-                && edge.pt1.y > obstacle.lowerLeftCorner.y && edge.pt1.y < obstacle.upperRightCorner.y)
-                || (edge.pt2.x > obstacle.lowerLeftCorner.x && edge.pt2.x < obstacle.upperRightCorner.x
-                && edge.pt2.y > obstacle.lowerLeftCorner.y && edge.pt2.y < obstacle.upperRightCorner.y);
-    }
-    public static boolean edgePartiallyWithinObstacle(Edge2D edge, Obstacle obstacle) {
-        return (edge.pt1.x > obstacle.lowerLeftCorner.x && edge.pt1.x < obstacle.upperRightCorner.x
-                && edge.pt1.y > obstacle.lowerLeftCorner.y && edge.pt1.y < obstacle.upperRightCorner.y)
-                || (edge.pt2.x > obstacle.lowerLeftCorner.x && edge.pt2.x < obstacle.upperRightCorner.x
-                && edge.pt2.y > obstacle.lowerLeftCorner.y && edge.pt2.y < obstacle.upperRightCorner.y);
-    }
-
-    private static boolean edgeCrossesObstacleDiagonal() {
-        double x1 = Math.min(edge.pt1.x, edge.pt2.x);
-        double x2 = Math.max(edge.pt1.x, edge.pt2.x);
-        double y2 = Math.max(edge.pt1.y, edge.pt2.y);
-        double y1 = Math.min(edge.pt1.y, edge.pt2.y);
-        return x1 == obstacle.lowerLeftCorner.x
-                && x2 == obstacle.upperRightCorner.x
-                && y1 == obstacle.lowerLeftCorner.y
-                && y2 == obstacle.upperRightCorner.y;
+        return (node.x > obstacle.lowerLeftCorner.x + eps && node.x < obstacle.upperRightCorner.x - eps
+                && node.y > obstacle.lowerLeftCorner.y + eps && node.y < obstacle.upperRightCorner.y - eps);
     }
 
     public static boolean nodeWithinAnyOtherObstacle(Node2D node, List<Obstacle> obstacles, Obstacle exception) {
