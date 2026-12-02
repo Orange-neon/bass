@@ -21,24 +21,22 @@ public class WaypointMap {
         for (Obstacle obstacle : obstacles) {
             waypoints.addAll(Arrays.asList(obstacle.corners));
         }
-        if (!waypoints.contains(start)) {
-            if (transformEndPositions(obstacles, start) != null) {
-                starting = transformEndPositions(obstacles, start);
-                waypoints.add(transformEndPositions(obstacles, start));
-            } else {
-                starting = start;
-                waypoints.add(start);
-            }
+        if (transformEndPositions(obstacles, start) != null) {
+            starting = transformEndPositions(obstacles, start);
+            waypoints.add(transformEndPositions(obstacles, start));
+        } else {
+            starting = start;
+            waypoints.add(start);
         }
-        if (!waypoints.contains(end)) {
-            if (transformEndPositions(obstacles, end) != null) {
-                ending = transformEndPositions(obstacles, end);
-                waypoints.add(transformEndPositions(obstacles, end));
-            } else {
-                ending = end;
-                waypoints.add(end);
-            }
+
+        if (transformEndPositions(obstacles, end) != null) {
+            ending = transformEndPositions(obstacles, end);
+            waypoints.add(transformEndPositions(obstacles, end));
+        } else {
+            ending = end;
+            waypoints.add(end);
         }
+
         constructAdjacencyMap();
     }
 
@@ -87,14 +85,13 @@ public class WaypointMap {
             Edge2D edge = new Edge2D(end, someOtherNode);
 
             for (Obstacle obstacle : obstacles) {
-                if (CollisionChecker.nodeFullyWithinObstacle(end, obstacle)) {
+                if (CollisionChecker.nodeFullyWithinObstacle(end, obstacle) || !CollisionChecker.nodeInsideBounds(end)) {
                     validEnd = false;
                     for (Edge2D obstacleEdge : obstacle.edges) {
                         if (obstacleEdge.whereIntersectsWith(edge) != null) {
                             newEnd = obstacleEdge.whereIntersectsWith(edge);
-                            if (!CollisionChecker.nodeWithinAnyOtherObstacle(newEnd, obstacles, obstacle)) {
-                                distToEnd.put(newEnd,
-                                        end.distTo(obstacleEdge.whereIntersectsWith(edge)));
+                            if (!CollisionChecker.nodeWithinAnyOtherObstacle(newEnd, obstacles, obstacle) && CollisionChecker.nodeInsideBounds(newEnd)) {
+                                distToEnd.put(newEnd, end.distTo(newEnd));
                             }
                         }
                     }
