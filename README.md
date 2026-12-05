@@ -17,7 +17,7 @@ In order to use Bass, you must have an accurate localization system to define yo
 ```gradle
 dependencies {
     // other libraries may also be here
-    implementation files('libs/Bass-0.1.1.jar')
+    implementation files('libs/Bass-[VERSION_NUMBER].jar') // the name and file path should match what it is in your project
 }
 ```
 Thats it! Now you can use all of Bass' features in your code.
